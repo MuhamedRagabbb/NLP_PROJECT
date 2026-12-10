@@ -22,13 +22,16 @@ def main():
     parser.add_argument("--max-input-tokens", type=int, default=1024)
     parser.add_argument("--n-test", type=int, default=500)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--max-novel", type=float, default=0.5,
+                        help="max share of summary words missing from the article")
     args = parser.parse_args()
 
     print("1/4 Loading official splits ...")
     dfs = load_splits(args.data_dir)
 
     print("2/4 Cleaning ...")
-    clean, report = clean_split(dfs)
+    clean, report = clean_split(dfs, max_novel=args.max_novel)
+    print(f"validation rows after faithfulness filter: {len(clean['validation'])}")
     print(report.to_string(index=False))
 
     print("3/4 Fixed test sample ...")

@@ -23,6 +23,9 @@ USER_TEMPLATE = (
 URL_RE = re.compile(r"https?://\S+|www\.\S+")
 BOILERPLATE_RE = re.compile(r"مواضيع قد تهمك\s*(نهاية)?")
 SPACE_RE = re.compile(r"\s+")
+NUMBER_RE = re.compile(r"\d+")
+STOPWORDS = set("في من على إلى الى عن أن إن ان أو و ثم قد لا ما مع هذا هذه التي الذي "
+                "كان كانت بعد قبل حول خلال بين كل".split())
 
 
 # ---------------------------------------------------------------- loading
@@ -61,8 +64,47 @@ def normalize_text(s):
     return s.strip()
 
 
-def clean_split(dfs, min_text_words=50, min_summary_words=5):
-    """Normalise every split; drop short, duplicate and leaked rows from train only."""
+def _content_words(text):
+    """Words used only to compare summary vs article: no punctuation, unified letters,
+    prefixes (و ف ب ل ك ال) removed from long words. The data itself is not changed."""
+    words = []
+    for w in text.split():
+        if w in STOPWORDS:
+            continue
+        w = re.sub(r"[^\w]", "", w)
+        w = re.sub("[إأآ]", "ا", w).replace("ة", "ه").replace("ى", "ي")
+        if len(w) > 4:
+            w = re.sub(r"^(و|ف|ب|ل|ك)?(ال)?", "", w)
+        if w:
+            words.append(w)
+    return words
+
+
+def is_faithful(summary, text, max_novel=0.5):
+    """True if the summary is supported by the article.
+
+    In XL-Sum the summary is the BBC lead sentence, removed from the article, so many
+    summaries contain facts that are not in the text (the model then learns to invent them).
+    A row is kept only if every number in the summary appears in the article and at most
+    `max_novel` of the summary's content words are missing from the article.
+    """
+    if not set(NUMBER_RE.findall(summary)) <= set(NUMBER_RE.findall(text)):
+        return False
+    summary_words = _content_words(summary)
+    article_words = set(_content_words(text))
+    novel = sum(w not in article_words for w in summary_words) / max(1, len(summary_words))
+    return novel <= max_novel
+
+
+def filter_faithful(df, max_novel=0.5):
+    """Keep only rows whose summary is supported by the article."""
+    keep = [is_faithful(s, t, max_novel) for s, t in zip(df["summary"], df["text"])]
+    return df[keep].reset_index(drop=True)
+
+
+def clean_split(dfs, min_text_words=50, min_summary_words=5, max_novel=0.5):
+    """Normalise every split; drop short, duplicate and leaked rows from train only.
+    Unfaithful summaries are removed from train and validation; test is never filtered."""
     clean = {split: df[COLUMNS].copy() for split, df in dfs.items()}
     for df in clean.values():
         df["text"] = df["text"].map(normalize_text)
@@ -86,7 +128,11 @@ def clean_split(dfs, min_text_words=50, min_summary_words=5):
     train = train[~leaked]
     report.append(("also in val/test (leakage)", len(train)))
 
+    train = filter_faithful(train, max_novel)
+    report.append(("summary not supported by article", len(train)))
+
     clean["train"] = train.reset_index(drop=True)
+    clean["validation"] = filter_faithful(clean["validation"], max_novel)
 
     report = pd.DataFrame(report, columns=["step", "train rows left"])
     report["removed"] = (-report["train rows left"].diff()).fillna(0).astype(int)
