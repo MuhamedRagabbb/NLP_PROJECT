@@ -24,6 +24,7 @@ URL_RE = re.compile(r"https?://\S+|www\.\S+")
 BOILERPLATE_RE = re.compile(r"مواضيع قد تهمك\s*(نهاية)?")
 SPACE_RE = re.compile(r"\s+")
 NUMBER_RE = re.compile(r"\d+")
+SENTENCE_END_RE = re.compile(r"(?<=[.!؟?])\s+")
 STOPWORDS = set("في من على إلى الى عن أن إن ان أو و ثم قد لا ما مع هذا هذه التي الذي "
                 "كان كانت بعد قبل حول خلال بين كل".split())
 
@@ -128,7 +129,9 @@ def clean_split(dfs, min_text_words=50, min_summary_words=5, max_novel=0.5):
     train = train[~leaked]
     report.append(("also in val/test (leakage)", len(train)))
 
-    train = filter_faithful(train, max_novel)
+    faithful = [is_faithful(s, t, max_novel) for s, t in zip(train["summary"], train["text"])]
+    clean["train_unfaithful"] = train[[not f for f in faithful]].reset_index(drop=True)  # DPO pool
+    train = train[faithful]
     report.append(("summary not supported by article", len(train)))
 
     clean["train"] = train.reset_index(drop=True)
@@ -176,6 +179,24 @@ def to_sft_example(row, max_tokens, tokenizer):
 def build_sft_split(df, max_tokens, tokenizer):
     records = [to_sft_example(row, max_tokens, tokenizer) for _, row in df.iterrows()]
     return pd.DataFrame(records)
+
+
+# ---------------------------------------------------------------- DPO pairs
+def lead_sentence(text):
+    """First sentence of the article (always supported by the article)."""
+    return SENTENCE_END_RE.split(text.strip(), maxsplit=1)[0]
+
+
+def to_dpo_example(row, chosen, max_tokens, tokenizer):
+    """One conversational preference pair for DPOTrainer.
+    chosen = a summary supported by the article, rejected = the original unfaithful summary."""
+    article, _ = truncate_tokens(row["text"], max_tokens, tokenizer)
+    return {
+        "id": row["id"],
+        "prompt": build_prompt(article),
+        "chosen": [{"role": "assistant", "content": chosen}],
+        "rejected": [{"role": "assistant", "content": row["summary"]}],
+    }
 
 
 def prepare_article(raw_text, max_tokens, tokenizer):
