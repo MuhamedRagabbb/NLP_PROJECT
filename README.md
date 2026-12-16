@@ -75,3 +75,8 @@ Keep it running, then call `/api/summarize` again.
 ```bash
 npm test
 ```
+
+## Data pipeline (Python)
+Dataset engineering & preprocessing: **Mohamed Ali** — branch `feature/data-preprocessing`.
+Files, row counts, the main data finding and the commands to rebuild every data file: [`docs/data.md`](docs/data.md).
+Analysis notebook: `feature_data_preprocessing.ipynb`. Code: `src/data_prep.py`, `scripts/prepare_data.py`, `scripts/prepare_dpo.py`.
