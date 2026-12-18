@@ -8,3 +8,6 @@ data/
 *.tar.bz2
 __pycache__/
 *.pyc
+
+
+/output/adapters
