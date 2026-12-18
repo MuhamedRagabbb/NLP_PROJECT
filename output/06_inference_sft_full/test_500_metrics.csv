@@ -1,0 +1,7 @@
+Group,Model,Articles,rouge1,rouge2,rougeL,Words
+All 500,Base,500,16.47,4.34,12.64,41.93
+All 500,Final SFT,500,25.74,10.37,22.18,17.9
+Complete,Base,372,17.04,4.52,12.83,41.13
+Complete,Final SFT,372,27.08,11.05,23.32,17.58
+Truncated,Base,128,14.84,3.82,12.11,44.26
+Truncated,Final SFT,128,21.86,8.39,18.87,18.84
