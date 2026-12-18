@@ -1,0 +1,4 @@
+Model,ROUGE-1,ROUGE-2,ROUGE-L,Val loss,Avg words,Clear factual errors
+"Qwen2.5-1.5B SFT (8,000 rows)",24.97,9.85,21.02,1.4959,21.14,46
+"Qwen2.5-3B SFT (8,000 rows)",28.97,13.22,24.48,1.3258,18.7,25
+"Qwen2.5-3B SFT (Full 18,262 rows)",28.38,12.7,24.51,1.3044,18.77,
