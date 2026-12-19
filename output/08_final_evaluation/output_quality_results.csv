@@ -1,0 +1,4 @@
+﻿Model,Samples,Empty,Non_Arabic,Copied,Repetitive,Average_Words,Invalid (%)
+Base,500,0,1,0,18,41.93,0.2
+Final SFT,500,0,0,21,3,17.902,0.0
+DPO,500,0,0,82,8,18.51,0.0
