@@ -1,0 +1,9 @@
+﻿Model,Truncated,N,ROUGE-1,ROUGE-2,ROUGE-L
+Lead-1,false,372,16.0,4.35,12.52
+Base,false,372,17.62,4.78,13.18
+Final SFT,false,372,27.72,11.63,23.83
+DPO,false,372,27.17,11.54,23.52
+Lead-1,true,128,14.2,3.23,11.3
+Base,true,128,15.01,3.84,12.2
+Final SFT,true,128,22.28,8.6,19.25
+DPO,true,128,20.97,8.29,17.97
