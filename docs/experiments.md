@@ -45,7 +45,7 @@ The preparation script defaults to a 1,024-token article budget. The SFT noteboo
 
 ### Notebook and artifact index
 
-Run 01 is a separate small-model comparison. For the 3B model, follow 02 → 03 → 04. Use 06 and 07 to generate predictions. Run [08](evaluation.md) using those predictions and the three saved validation files from 01–03. Run 05 documents an earlier checkpoint and is optional for the final comparison. Run [09](../notebooks/09_baselines_comparison.ipynb) adds the baselines and the SFT/DPO comparison on the saved predictions.
+Run 01 is a separate small-model comparison. For the 3B model, follow 02 → 03 → 04. Use 06 and 07 to generate predictions. Run [08](evaluation.md) using those predictions and the three saved validation files from 01–03. Run 05 documents an earlier checkpoint and is optional for the final comparison. Run [09](../notebooks/09_baselines_comparison.ipynb) adds the baselines and the SFT/DPO comparison on the saved predictions. Its 50-example review sheet is committed in [output/09_baselines_comparison/](../output/09_baselines_comparison/), so upload it from there into the notebook input folder.
 
 
 | Notebook | Purpose | Saved artifacts |
