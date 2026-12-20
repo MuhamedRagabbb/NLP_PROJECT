@@ -22,8 +22,8 @@ FILTERS = {
 }
 
 INTRO = """
-# تلخيص الأخبار العربية — Dashboard
-**Qwen2.5-3B + QLoRA على XL-Sum العربي.** كل حاجة في الفريق متوصلة هنا: الداتا ← التدريب ← DPO ← التقييم ← الـ API.
+# Arabic News Summarisation — Dashboard
+**Qwen2.5-3B + QLoRA on XL-Sum Arabic.** Every part of the project in one place: data → SFT → DPO → evaluation → API.
 """
 
 
@@ -61,16 +61,16 @@ def _metrics_row(label, article, summary, reference, **extra):
 
 def run_summaries(article, labels, prompt_label, reference, via_backend):
     if not article.strip():
-        raise gr.Error("اكتب أو الصق مقال الأول.")
+        raise gr.Error("Paste an article first.")
     if not labels and not via_backend:
-        raise gr.Error("اختار نظام واحد على الأقل.")
+        raise gr.Error("Select at least one system.")
     prompt = {v: k for k, v in PROMPTS.items()}[prompt_label]
     cards, rows = [], []
     if via_backend:
         try:
             res = _http_json(f"{config.BACKEND_URL}/api/summarize", {"text": article}, timeout=600)
         except Exception as exc:
-            raise gr.Error(f"الـ backend مش شغّال على {config.BACKEND_URL}: {exc}")
+            raise gr.Error(f"The backend is not reachable at {config.BACKEND_URL}: {exc}")
         title = f"Express backend → model service (source: {res.get('source')})"
         cards.append((title, res.get("summary", "")))
         rows.append(_metrics_row("via backend", article, res.get("summary", ""), reference,
@@ -100,7 +100,7 @@ def show_article(article_id):
         return "", "", "", "", pd.DataFrame()
     row, table = found
     cut = row["Truncated"] in (True, "True")
-    meta = f"`{row['id']}` · المقال {'**اتقص عند 1024 توكن**' if cut else 'كامل'}"
+    meta = f"`{row['id']}` · article {'**truncated at 1,024 tokens**' if cut else 'complete'}"
     names = {"Base": "Zero-shot (Base 3B)", "Final SFT": "Final SFT 3B", "DPO": "DPO 3B"}
     cards = _cards([(names.get(c, c), row[c]) for c in results.SYSTEM_COLUMNS])
     return meta, row["Article"], row["Reference"], cards, table
@@ -119,105 +119,105 @@ def status_report():
 
 
 API_HELP = f"""
-### إزاي الأجزاء متوصلة ببعض
-1. الداشبورد: `Browser → Gradio :8000/ui → ModelRunner`
-2. التطبيق: `Client → Express :3000/api/summarize → POST :8000/summarize → ModelRunner`
-3. الموديل: `ModelRunner → Qwen2.5-3B + LoRA adapters (sft / dpo)`
+### How the parts connect
+1. Dashboard: `Browser → Gradio :8000/ui → ModelRunner`
+2. Application: `Client → Express :3000/api/summarize → POST :8000/summarize → ModelRunner`
+3. Model: `ModelRunner → Qwen2.5-3B + LoRA adapters (sft / dpo)`
 
-- الداشبورد وخدمة الموديل **سيرفر واحد** على `http://{config.HOST}:{config.PORT}`.
-- الـ Express backend (بتاع يوسف) بيكلّم `MODEL_SERVICE_URL=http://{config.HOST}:{config.PORT}` بنفس العقد: `{{"text": ...}}` ← `{{"summary": ...}}`.
-- `POST /summarize` بيقبل كمان `system` = `lead1 | base | sft | dpo` و`prompt` = `strict | training`.
-- لو الموديل مش متاح، بيرجّع Lead-1 ومعاه `fallback: true` (اقفلها بـ `FALLBACK_TO_LEAD=false`).
+- The dashboard and the model service run as **one server** at `http://{config.HOST}:{config.PORT}`.
+- The Express backend calls `MODEL_SERVICE_URL=http://{config.HOST}:{config.PORT}` with the same contract: `{{"text": ...}}` → `{{"summary": ...}}`.
+- `POST /summarize` also accepts `system` = `lead1 | base | sft | dpo` and `prompt` = `strict | training`.
+- If a model is unavailable, the service returns Lead-1 with `fallback: true` (disable with `FALLBACK_TO_LEAD=false`).
 
-### الـ adapters (مش على GitHub)
-حط الفولدر أو الـ ZIP اللي نزل من Kaggle هنا، أو غيّر المسار بمتغيّر بيئة:
-- `{config.SFT_ADAPTER}` ← `SFT_ADAPTER`
-- `{config.DPO_ADAPTER}` ← `DPO_ADAPTER`
+### Adapters (not in Git)
+Place the folder or the Kaggle ZIP here, or set the environment variable:
+- `SFT_ADAPTER` → `{config.SFT_ADAPTER}`
+- `DPO_ADAPTER` → `{config.DPO_ADAPTER}`
 """
 
 
 # ------------------------------------------------------------------ layout
 def build_ui():
     with gr.Blocks(title="Arabic News Summarisation") as demo:
-        gr.Markdown(INTRO, rtl=True)
+        gr.Markdown(INTRO)
 
-        with gr.Tab("لخّص مقال"):
+        with gr.Tab("Summarise"):
             with gr.Row():
                 with gr.Column(scale=3):
-                    article = gr.Textbox(label="المقال", lines=12, rtl=True,
-                                         placeholder="الصق مقال أخبار عربي هنا…")
-                    reference = gr.Textbox(label="الملخص المرجعي (اختياري، عشان يحسب ROUGE)", lines=2, rtl=True)
-                    example_btn = gr.Button("هات مقال عشوائي من test_500")
+                    article = gr.Textbox(label="Article (Arabic)", lines=12, rtl=True,
+                                         placeholder="Paste an Arabic news article…")
+                    reference = gr.Textbox(label="Reference summary (optional, used for ROUGE)", lines=2, rtl=True)
+                    example_btn = gr.Button("Load a random test_500 article")
                 with gr.Column(scale=2):
-                    systems = gr.CheckboxGroup(list(SYSTEMS.values()), value=["Lead-1"], label="الأنظمة")
-                    prompt = gr.Radio(list(PROMPTS.values()), value=PROMPTS["strict"], label="البرومبت")
-                    via_backend = gr.Checkbox(label="ابعت عن طريق الـ Express backend (:3000) — بيستخدم DEFAULT_SYSTEM",
+                    systems = gr.CheckboxGroup(list(SYSTEMS.values()), value=["Lead-1"], label="Systems")
+                    prompt = gr.Radio(list(PROMPTS.values()), value=PROMPTS["strict"], label="Prompt")
+                    via_backend = gr.Checkbox(label="Send through the Express backend (:3000) — uses DEFAULT_SYSTEM",
                                               value=False)
-                    gr.Markdown("أول طلب لموديل بيحمّل Qwen 3B (أول مرة بيتنزّل ~6 GB). "
-                                "على CPU الملخص الواحد بياخد دقيقة أو أكتر.", rtl=True)
-                    run_btn = gr.Button("لخّص", variant="primary")
+                    gr.Markdown("The first model request loads Qwen2.5-3B (about 6 GB on the first download). "
+                                "On a CPU, one summary takes a minute or more.")
+                    run_btn = gr.Button("Summarise", variant="primary")
             out_cards = gr.Markdown(rtl=True)
-            out_table = gr.Dataframe(label="الفحوصات", wrap=True, interactive=False)
+            out_table = gr.Dataframe(label="Checks", wrap=True, interactive=False)
             example_btn.click(random_example, outputs=[article, reference])
             run_btn.click(run_summaries, [article, systems, prompt, reference, via_backend], [out_cards, out_table])
 
-        with gr.Tab("مستكشف test_500"):
-            gr.Markdown("نفس الـ 500 مقال اللي كل الأنظمة اتقيّمت عليها. الملخصات هنا محفوظة من نوت بوك 06 و07 "
-                        "(مش بتتولد من جديد)، والفحوصات هي نفس فحوصات نوت بوك 08.", rtl=True)
+        with gr.Tab("test_500 explorer"):
+            gr.Markdown("The 500 test articles every system was evaluated on. Summaries are the saved outputs of "
+                        "notebooks 06 and 07 (not regenerated); the checks are the same as notebook 08.")
             all_ids = results.test_ids("all")
             with gr.Row():
-                filt = gr.Dropdown(list(FILTERS), value="All 500 articles", label="فلتر")
+                filt = gr.Dropdown(list(FILTERS), value="All 500 articles", label="Filter")
                 art_id = gr.Dropdown(all_ids, value=all_ids[0] if all_ids else None,
-                                     label="id المقال", filterable=True)
+                                     label="Article id", filterable=True)
             count = gr.Markdown(f"**{len(all_ids)}** articles")
             first = show_article(all_ids[0] if all_ids else None)
             meta = gr.Markdown(first[0])
             with gr.Row():
-                ex_article = gr.Textbox(first[1], label="المقال (بعد القص)", lines=10, rtl=True, interactive=False)
-                ex_ref = gr.Textbox(first[2], label="الملخص المرجعي", lines=3, rtl=True, interactive=False)
+                ex_article = gr.Textbox(first[1], label="Article (as given to the model)", lines=10, rtl=True, interactive=False)
+                ex_ref = gr.Textbox(first[2], label="Reference summary", lines=3, rtl=True, interactive=False)
             ex_cards = gr.Markdown(first[3], rtl=True)
-            ex_table = gr.Dataframe(first[4], label="ROUGE والفحوصات لكل نظام", wrap=True, interactive=False)
+            ex_table = gr.Dataframe(first[4], label="ROUGE and checks per system", wrap=True, interactive=False)
             outputs = [meta, ex_article, ex_ref, ex_cards, ex_table]
             filt.change(filter_ids, filt, [art_id, count], show_progress="hidden")
             art_id.change(show_article, art_id, outputs, show_progress="minimal")
 
-        with gr.Tab("النتائج"):
-            gr.Markdown("### النتيجة النهائية — نفس الـ 500 مقال (نوت بوك 08)", rtl=True)
+        with gr.Tab("Results"):
+            gr.Markdown("### Final scores — same 500 test articles (notebook 08)")
             gr.Dataframe(results.final_scores(), interactive=False)
             with gr.Row():
-                fig_name = gr.Dropdown(list(results.FIGURES), value="ROUGE (09)", label="رسمة")
+                fig_name = gr.Dropdown(list(results.FIGURES), value="ROUGE (09)", label="Figure")
             fig = gr.Image(results.figure("ROUGE (09)"), show_label=False, height=420)
             fig_name.change(results.figure, fig_name, fig)
-            gr.Markdown("### فحوصات الجودة (% من 500 ملخص)", rtl=True)
+            gr.Markdown("### Output quality checks (% of 500 summaries)")
             gr.Dataframe(results.quality_rates(), interactive=False)
             with gr.Row():
                 with gr.Column():
-                    gr.Markdown("### مقال كامل قصاد مقصوص", rtl=True)
+                    gr.Markdown("### Complete vs truncated articles")
                     gr.Dataframe(results.by_truncation(), interactive=False)
                 with gr.Column():
-                    gr.Markdown("### تجارب الـ SFT (100 مقال validation)", rtl=True)
+                    gr.Markdown("### SFT runs (100 validation articles)")
                     gr.Dataframe(results.sft_validation(), interactive=False)
             with gr.Row():
                 with gr.Column():
-                    gr.Markdown("### B1 — تقييم بشري على 50 مقال", rtl=True)
+                    gr.Markdown("### B1 — human evaluation (50 articles)")
                     gr.Dataframe(results.human_eval(), interactive=False)
                 with gr.Column():
-                    gr.Markdown("### B2 — SFT قصاد DPO بعد شيل النسخ", rtl=True)
+                    gr.Markdown("### B2 — SFT vs DPO, copy-adjusted")
                     gr.Dataframe(results.copy_adjusted(), interactive=False)
 
-        with gr.Tab("الداتا"):
-            gr.Markdown("### التنضيف على train (`clean_split`)", rtl=True)
+        with gr.Tab("Data"):
+            gr.Markdown("### Cleaning the training split (`clean_split`)")
             gr.Dataframe(results.DATA_PIPELINE, interactive=False)
-            gr.Markdown("validation: 4,689 ← 2,467 (فلتر الأمانة بس) · test: 4,689 ما اتلمسش", rtl=True)
-            gr.Markdown("### الملفات اللي اتسلّمت للفريق", rtl=True)
+            gr.Markdown("validation: 4,689 → 2,467 (faithfulness filter only) · test: 4,689, never filtered")
+            gr.Markdown("### Files delivered to the team")
             gr.Dataframe(results.DATA_FILES, interactive=False)
-            gr.Markdown("### أهم نتايج الـ EDA", rtl=True)
+            gr.Markdown("### Key EDA findings")
             gr.Dataframe(results.EDA_FINDINGS, interactive=False, wrap=True)
 
-        with gr.Tab("الحالة والربط") as status_tab:
-            gr.Markdown(API_HELP, rtl=True)
-            status = gr.JSON(label="الحالة")
-            gr.Button("حدّث الحالة").click(status_report, outputs=status)
+        with gr.Tab("Status & wiring") as status_tab:
+            gr.Markdown(API_HELP)
+            status = gr.JSON(label="Status")
+            gr.Button("Refresh status").click(status_report, outputs=status)
             # Refresh when the tab opens (a page-load event would target an unmounted tab).
             status_tab.select(status_report, outputs=status)
     return demo
