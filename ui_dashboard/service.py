@@ -6,7 +6,7 @@
     GET  http://127.0.0.1:8000/systems     which systems are available
 
 Run from the repository root:
-    python -m dashboard.service
+    python -m ui_dashboard.service
 """
 import gradio as gr
 import uvicorn

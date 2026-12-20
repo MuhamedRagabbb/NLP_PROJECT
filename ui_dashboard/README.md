@@ -33,8 +33,8 @@ From the repository root (Python 3.11+):
 python -m venv .venv
 .venv/Scripts/activate            # Windows; use source .venv/bin/activate elsewhere
 pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r dashboard/requirements.txt
-python -m dashboard.service
+pip install -r ui_dashboard/requirements.txt
+python -m ui_dashboard.service
 ```
 
 Then open http://127.0.0.1:8000/ui.
@@ -48,7 +48,9 @@ MODEL_TIMEOUT_MS=300000   # the 3B model needs more than 5 s on CPU
 
 ## Live models
 
-The adapters are not in Git. Download them from the Kaggle runs and place the folder or ZIP in `output/adapters/` (already ignored by Git):
+The live models need a GPU to be practical. On a laptop CPU or a small server one summary takes a minute or more, so for a demo without a GPU use the saved results (tabs 2–4) and Lead-1; the model service then answers with Lead-1 and `fallback: true`.
+
+The adapters are not in Git. Download them from the Kaggle runs (or the team Drive folder `models_adapters`) and place the folder or ZIP in `output/adapters/` (already ignored by Git):
 
 ```text
 output/adapters/exp3_3b_final_adapter/    or exp3_3b_final_adapter.zip   (Final SFT, notebook 03)
@@ -61,6 +63,7 @@ Generation follows notebooks 06 and 07: clean the text, cut the article at 1,024
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
+| `BASE_MODEL` | `Qwen/Qwen2.5-3B-Instruct` | Hub id, or a local folder with the downloaded model |
 | `SFT_ADAPTER` / `DPO_ADAPTER` | `output/adapters/...` | Adapter folder or ZIP |
 | `ENABLE_MODELS` | `true` | `false` serves Lead-1 and the saved results only |
 | `MODEL_DTYPE` | `auto` | `float16` on GPU, `bfloat16` on CPU |

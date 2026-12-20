@@ -69,6 +69,11 @@ def _resolve_adapter(path):
     return target
 
 
+def _revision():
+    """Pin the Hub revision; a local model folder (BASE_MODEL=path) has no revision."""
+    return {} if Path(config.BASE_MODEL).is_dir() else {"revision": config.BASE_REVISION}
+
+
 class ModelRunner:
     def __init__(self):
         self._lock = threading.Lock()
@@ -99,7 +104,7 @@ class ModelRunner:
             "models_enabled": config.ENABLE_MODELS,
             "loaded": self.model is not None,
             "device": self.device,
-            "base_model": f"{config.BASE_MODEL}@{config.BASE_REVISION[:8]}",
+            "base_model": config.BASE_MODEL + ("" if Path(config.BASE_MODEL).is_dir() else f"@{config.BASE_REVISION[:8]}"),
             "sft_adapter": str(paths["sft"]) if paths["sft"] else f"missing: {config.SFT_ADAPTER}",
             "dpo_adapter": str(paths["dpo"]) if paths["dpo"] else f"missing: {config.DPO_ADAPTER}",
             "error": self.error,
@@ -115,9 +120,9 @@ class ModelRunner:
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         dtype = {"float16": torch.float16, "bfloat16": torch.bfloat16, "float32": torch.float32}.get(
             config.MODEL_DTYPE, torch.float16 if self.device == "cuda" else torch.bfloat16)
-        self.tokenizer = AutoTokenizer.from_pretrained(config.BASE_MODEL, revision=config.BASE_REVISION)
+        self.tokenizer = AutoTokenizer.from_pretrained(config.BASE_MODEL, **_revision())
         model = AutoModelForCausalLM.from_pretrained(
-            config.BASE_MODEL, revision=config.BASE_REVISION, dtype=dtype,
+            config.BASE_MODEL, **_revision(), dtype=dtype,
             device_map={"": 0} if self.device == "cuda" else None, low_cpu_mem_usage=True)
         paths = self.adapter_paths()
         found = [(name, p) for name, p in paths.items() if p is not None]
@@ -135,7 +140,7 @@ class ModelRunner:
     @staticmethod
     def _check_base(path):
         base = json.loads((Path(path) / "adapter_config.json").read_text()).get("base_model_name_or_path", "")
-        if base and base.rstrip("/").split("/")[-1] != config.BASE_MODEL.split("/")[-1]:
+        if base and Path(base).name != Path(config.BASE_MODEL).name:
             raise ValueError(f"{path} was trained on {base}, not {config.BASE_MODEL}.")
 
     def tokenizer_for_truncation(self):
@@ -143,7 +148,7 @@ class ModelRunner:
             return self.tokenizer
         if self.tokenizer_only is None:
             from transformers import AutoTokenizer
-            self.tokenizer_only = AutoTokenizer.from_pretrained(config.BASE_MODEL, revision=config.BASE_REVISION)
+            self.tokenizer_only = AutoTokenizer.from_pretrained(config.BASE_MODEL, **_revision())
         return self.tokenizer_only
 
     # ------------------------------------------------------------ inference

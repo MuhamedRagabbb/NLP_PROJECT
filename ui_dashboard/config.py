@@ -12,6 +12,7 @@ def _path(name, default):
 
 
 # Base model used by notebooks 06 and 07.
+# Hub id, or a local folder with the downloaded model (then BASE_REVISION is not used).
 BASE_MODEL = os.getenv("BASE_MODEL", "Qwen/Qwen2.5-3B-Instruct")
 BASE_REVISION = os.getenv("BASE_REVISION", "aa8e72537993ba99e69dfaafa59ed015b17504d1")
 
