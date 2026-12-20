@@ -1,0 +1,12 @@
+# Dashboard + model service. Install torch first for your hardware:
+#   CPU:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   CUDA: pip install torch --index-url https://download.pytorch.org/whl/cu124
+gradio>=5.0
+fastapi>=0.110
+uvicorn>=0.29
+pandas>=2.0
+rouge-score==0.1.2
+transformers==4.56.2
+peft==0.17.1
+accelerate==1.10.1
+safetensors
