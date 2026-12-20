@@ -1,0 +1,134 @@
+{
+  "generated_by": "notebooks/09_ahmed_baselines_and_comparison.ipynb pipeline",
+  "test_set": {
+    "examples": 500,
+    "unique_ids": 500,
+    "complete_articles": 372,
+    "truncated_articles": 128
+  },
+  "source_files": {
+    "sft_predictions": "output/06_inference_sft_full/test_500_predictions.csv",
+    "base_predictions": "output/06_inference_sft_full/test_500_base.csv",
+    "dpo_predictions": "output/07_inference_dpo/test_500_dpo_predictions.csv",
+    "team_evaluation_notebook": "notebooks/08-final-evaluation.ipynb"
+  },
+  "checks": [
+    {
+      "check": "sft_row_count",
+      "passed": true,
+      "detail": "500 rows"
+    },
+    {
+      "check": "dpo_row_count",
+      "passed": true,
+      "detail": "500 rows"
+    },
+    {
+      "check": "base_row_count",
+      "passed": true,
+      "detail": "500 rows"
+    },
+    {
+      "check": "sft_ids_unique",
+      "passed": true,
+      "detail": "500 unique ids"
+    },
+    {
+      "check": "dpo_ids_unique",
+      "passed": true,
+      "detail": "500 unique ids"
+    },
+    {
+      "check": "ids_same_order",
+      "passed": true,
+      "detail": "identical id order in SFT and DPO files"
+    },
+    {
+      "check": "articles_identical",
+      "passed": true,
+      "detail": "article text identical across files"
+    },
+    {
+      "check": "references_identical",
+      "passed": true,
+      "detail": "reference summaries identical across files"
+    },
+    {
+      "check": "base_predictions_identical",
+      "passed": true,
+      "detail": "Base column identical in SFT and DPO files"
+    },
+    {
+      "check": "separate_base_file_matches",
+      "passed": true,
+      "detail": "separate test_500_base.csv matches the Base column of test_500_predictions.csv"
+    },
+    {
+      "check": "truncation_labels_match",
+      "passed": true,
+      "detail": "same truncation labels"
+    },
+    {
+      "check": "truncation_values_valid",
+      "passed": true,
+      "detail": "values are true/false"
+    },
+    {
+      "check": "no_missing_predictions",
+      "passed": true,
+      "detail": "no empty Base / Final SFT / DPO cells"
+    },
+    {
+      "check": "lead1_no_empty_predictions",
+      "passed": true,
+      "detail": "every article produced a non-empty Lead-1"
+    },
+    {
+      "check": "lead1_fallbacks",
+      "passed": true,
+      "detail": "0 articles had no sentence-ending punctuation"
+    },
+    {
+      "check": "rouge_matches_team_notebook_08",
+      "passed": true,
+      "detail": "max absolute difference vs output/08_final_evaluation/rouge_results.csv = 8.33e-17"
+    },
+    {
+      "check": "bertscore_matches_team_notebook_08",
+      "passed": true,
+      "detail": "max absolute difference vs output/08_final_evaluation/bertscore_results.csv = 5.96e-08"
+    },
+    {
+      "check": "manual_review_ids_unique",
+      "passed": true,
+      "detail": "50 unique ids in the 50-example sheet"
+    }
+  ],
+  "rouge": {
+    "tokenizer": "ArabicTokenizer from notebooks/08-final-evaluation.ipynb (alef/ya normalisation, tatweel and diacritics removed, punctuation stripped)",
+    "scorer": "rouge_score.RougeScorer(rouge1, rouge2, rougeL), use_stemmer=False, F-measure",
+    "max_abs_difference_vs_team_notebook_08": 8.326672684688674e-17
+  },
+  "bertscore": {
+    "model_type": "bert-base-multilingual-cased",
+    "rescale_with_baseline": false,
+    "device_used_here": "cpu",
+    "max_abs_difference_vs_team_notebook_08": 5.960464477539063e-08
+  },
+  "human_evaluation": {
+    "status": "complete",
+    "review_examples": 50,
+    "rating_columns": 12,
+    "filled_rating_cells": 600,
+    "summary_file": "human_evaluation_summary.csv",
+    "per_example_file": "human_evaluation_50.csv",
+    "provenance": "The 50 examples per system were scored with AI assistance; the scores were reviewed and approved by Ahmed Tarek. They are not blind multi-annotator human ratings.",
+    "verified": "The four aggregates were recomputed from the per-example ratings in human_evaluation_50.csv and match the approved table exactly (factual errors 0/19/24/20, coverage 54/88/76/90%, readability 4.42/3.74/4.66/4.62)."
+  },
+  "limitations": [
+    "Automatic metrics only: ROUGE and BERTScore measure similarity to one reference summary, not factual correctness.",
+    "The 50-example human evaluation has not been carried out; the sheet is empty.",
+    "The test set has 128 truncated articles out of 500, which lowers all systems' scores; complete_vs_truncated.csv reports both subsets.",
+    "No significance testing was performed; differences between SFT and DPO are small and not shown to be statistically meaningful."
+  ]
+}
