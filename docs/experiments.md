@@ -45,7 +45,7 @@ The preparation script defaults to a 1,024-token article budget. The SFT noteboo
 
 ### Notebook and artifact index
 
-Run 01 is a separate small-model comparison. For the 3B model, follow 02 → 03 → 04. Use 06 and 07 to generate predictions. With their saved CSVs, [09 and 10](evaluation.md) run independently in any order. Run 05 documents an earlier checkpoint and is optional for the final comparison.
+Run 01 is a separate small-model comparison. For the 3B model, follow 02 → 03 → 04. Use 06 and 07 to generate predictions. Run [08](evaluation.md) using those predictions and the three saved validation files from 01–03. Run 05 documents an earlier checkpoint and is optional for the final comparison.
 
 
 | Notebook | Purpose | Saved artifacts |
@@ -58,9 +58,7 @@ Run 01 is a separate small-model comparison. For the 3B model, follow 02 → 03 
 | [05 - SFT 8K inference](../notebooks/05_inference_sft_8k.ipynb) | Historical 8K adapter test | No committed output folder |
 | [06 - Full SFT inference](../notebooks/06_inference_sft_full.ipynb) | Evaluate Base and Full SFT on 500 test articles | [Results](../output/06_inference_sft_full/) |
 | [07 - DPO inference](../notebooks/07_inference_dpo.ipynb) | Evaluate DPO on the same test set and reuse saved Base predictions | [Results](../output/07_inference_dpo/) |
-| [08 - Original evaluation](../notebooks/08-final-evaluation.ipynb) | Normalized ROUGE, BERTScore, Lead-1 and output checks | [Results](../output/08_final_evaluation/) |
-| [09 - Output quality](../notebooks/09_output_quality_validation.ipynb) | Check each prediction and inspect an error | [Quality snapshot](../output/09_output_quality_validation/quality_summary.csv) |
-| [10 - Consolidated results](../notebooks/10_consolidated_results.ipynb) | Recompute ROUGE and BERTScore, then compare truncation groups | [Score snapshot](../output/10_consolidated_results/comparison.csv) |
+| [08 - Final evaluation](../notebooks/08-final-evaluation.ipynb) | Score all four systems, inspect output quality and compare validation runs | [Exports](../output/08_final_evaluation/) |
 | [Final comparison](../notebooks/final_comparison.ipynb) | Consolidated training and evaluation results with visualizations | Reads [saved outputs](../output/) |
 
 For training, use Kaggle with internet access and two T4 GPUs. Attach the required JSONL files and, for continued training or DPO, the corresponding SFT adapter. Each notebook includes installation commands, input requirements and output instructions. The inference notebooks use one T4 GPU.
@@ -88,13 +86,13 @@ The training stages start from the named instruction checkpoints or their projec
 
 Training times use the saved trainer `train_runtime` values. Inference times use the busy-to-idle timestamps of the generation cells, including CSV writes and excluding model loading. Each [NVIDIA T4](https://www.nvidia.com/en-us/data-center/tesla-t4/) has 16 GB of physical GPU memory. Peak usage was not established from these records.
 
-The separate local CPU evaluation used Python 3.13.2, pandas 3.1.1, PyTorch 2.15.0, rouge-score 0.1.2 and bert-score 0.3.13. The setup command follows notebook 10's Transformers 4.x recommendation. The exact Transformers version loaded during the local scoring run was not logged.
+The separate local CPU evaluation used Python 3.13.2, pandas 3.1.1, PyTorch 2.15.0, rouge-score 0.1.2 and bert-score 0.3.13. Notebook 08 uses matplotlib for charts. The merged notebook was checked with Transformers 4.57.3 and bert-score 0.3.13.
 
 ## Evaluation and results
 
 The final inference comparison uses the same 500 test articles, IDs, references, strict Arabic prompt and greedy decoding (`max_new_tokens=128`). Full SFT and DPO use the same FP16 base checkpoint for this test. The 100-article SFT validation sample and 2,467-article DPO validation run are reported separately from the test set.
 
-Notebooks 06 and 07 use the same strict instruction and the article without the reference. Generation stops at the configured end-of-sequence token or the 128-token cap. No extra stop string is set. The parser removes prompt tokens, decodes only the continuation, skips special tokens and strips surrounding whitespace. Notebook 09 keeps failed outputs in the denominator.
+Notebooks 06 and 07 use the same strict instruction and the article without the reference. Generation stops at the configured end-of-sequence token or the 128-token cap. No extra stop string is set. The parser removes prompt tokens, decodes only the continuation, skips special tokens and strips surrounding whitespace. Notebook 08 keeps failed outputs in the denominator.
 
 ### SFT validation
 
@@ -110,7 +108,7 @@ ROUGE is mean F1 multiplied by 100 on the shared 100 validation articles; loss i
 
 ### Inference notebook scores (500 articles)
 
-These scores come from [06](../output/06_inference_sft_full/test_500_metrics.csv) and [07](../output/07_inference_dpo/test_500_dpo_metrics.csv). Notebook 10 follows notebook 08 and additionally normalizes Alef variants and Alef Maqsura before computing ROUGE. Use the [README table](../README.md#final-evaluation) for the normalized results. Keep each comparison within one scoring method.
+These scores come from [06](../output/06_inference_sft_full/test_500_metrics.csv) and [07](../output/07_inference_dpo/test_500_dpo_metrics.csv). Notebook 08 additionally normalizes Alef variants and Alef Maqsura before computing ROUGE. Use the [README table](../README.md#final-evaluation) for the normalized results. Keep each comparison within one scoring method.
 
 | Model | ROUGE-1 | ROUGE-2 | ROUGE-L | Mean words | Number flags | Flagged summaries |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

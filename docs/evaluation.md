@@ -1,16 +1,24 @@
 # Evaluation walkthrough
 
-[Project home](../README.md) · [All 12 notebooks and run settings](experiments.md)
+[Project home](../README.md) · [All 10 notebooks and run settings](experiments.md)
 
 ## Start with the same 500 articles
 
-Run the [setup commands](../README.md#run-the-evaluation) and open either notebook below. Each one reads the [Base and Full SFT predictions](../output/06_inference_sft_full/test_500_predictions.csv) and [DPO predictions](../output/07_inference_dpo/test_500_dpo_predictions.csv). Each checks that 500 unique IDs match, along with articles, references, truncation flags and Base outputs.
+Run the [setup commands](../README.md#run-the-evaluation) and open [08 · Final evaluation](../notebooks/08-final-evaluation.ipynb). It reads the [Base and Full SFT predictions](../output/06_inference_sft_full/test_500_predictions.csv) and [DPO predictions](../output/07_inference_dpo/test_500_dpo_predictions.csv). The notebook checks that 500 unique IDs match, along with articles, references, truncation flags and Base outputs.
 
-The notebooks calculate from text. The quality and score CSVs in output folders 09 and 10 are snapshots from an earlier run. The current notebooks display their calculations inline and leave those snapshots unchanged.
+Run the cells in order. Section 6 writes seven CSV tables directly to [output/08_final_evaluation/](../output/08_final_evaluation/). Rerunning it replaces the same seven files. Test scores are calculated from prediction text.
 
-## 10 · Compare the models
+| Saved result | Contents |
+| --- | --- |
+| [Model comparison](../output/08_final_evaluation/comparison.csv) | ROUGE and BERTScore F1 for all four systems |
+| [BERTScore](../output/08_final_evaluation/bertscore_results.csv) | Precision, recall and F1 |
+| [Truncation](../output/08_final_evaluation/by_truncation.csv) | Test scores by article length group |
+| [Quality counts](../output/08_final_evaluation/quality_counts.csv) | Number of summaries flagged by each check |
+| [Quality rates and length](../output/08_final_evaluation/quality_percentages_and_words.csv) | Percentages and average word counts |
+| [Article checks](../output/08_final_evaluation/article_checks.csv) | All 2,000 checks by article ID and system |
+| [Validation](../output/08_final_evaluation/validation.csv) | Earlier SFT runs on 100 validation articles |
 
-[Open notebook 10](../notebooks/10_consolidated_results.ipynb). Start here during the presentation.
+## Section 2 · Compare the models
 
 1. Lead-1 takes the article's first sentence. Base generates a summary without a project adapter. Full SFT and DPO use the adapted 3B model.
 2. Arabic normalization removes diacritics and tatweel, unifies Alef variants and maps Alef Maqsura to Ya. ROUGE-1 measures unigram overlap, ROUGE-2 measures adjacent word-pair overlap and ROUGE-L measures the longest common subsequence. The notebook averages per-article F1.
@@ -19,9 +27,9 @@ The notebooks calculate from text. The quality and score CSVs in output folders 
 
 Use the [validation comparison](experiments.md#sft-validation) to discuss model size. The 1.5B run is separate from the four-system test table.
 
-## 09 · Inspect errors
+## Sections 3 and 4 · Inspect errors
 
-[Open notebook 09](../notebooks/09_output_quality_validation.ipynb). Show the percentage table and the final example. Each column below covers 500 outputs. Rates are percentages except for mean words.
+Show the percentage table and the final example. Each column below covers 500 outputs. Rates are percentages except for mean words.
 
 | Measure | Lead-1 | Base | Full SFT | DPO |
 | --- | ---: | ---: | ---: | ---: |

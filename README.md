@@ -4,10 +4,9 @@ This project fine-tunes Qwen2.5 Instruct to generate short Arabic news summaries
 
 | Start here | What you can do |
 | --- | --- |
-| [Experiment guide](docs/experiments.md) | Find all 12 notebooks, their inputs, training settings and saved results |
+| [Experiment guide](docs/experiments.md) | Find all 10 notebooks, their inputs, training settings and saved results |
 | [Data pipeline](docs/data.md) | Inspect split sizes, cleaning and leakage checks |
-| [09 · Output quality](notebooks/09_output_quality_validation.ipynb) | Count format errors, word overlap and unmatched numbers |
-| [10 · Model comparison](notebooks/10_consolidated_results.ipynb) | Recalculate Arabic ROUGE and multilingual BERTScore for four systems |
+| [08 · Final evaluation](notebooks/08-final-evaluation.ipynb) | Recompute ROUGE and BERTScore, inspect errors and compare training runs |
 | [Coursework checklist](docs/evaluation.md#submission-checklist) | Check the remaining work against Project 1 |
 | [API guide](docs/api.md) | Start Express, configure the FastAPI mock and run tests |
 
@@ -22,7 +21,7 @@ Full SFT 3B scored highest on all four metrics on the same 500 held-out articles
 | **Full SFT 3B** | **26.32** | **10.85** | **22.66** | **0.7517** |
 | DPO 3B | 25.58 | 10.71 | 22.09 | 0.7482 |
 
-[Notebook 10](notebooks/10_consolidated_results.ipynb) computes these values from the prediction text. [Notebook 08](notebooks/08-final-evaluation.ipynb) preserves the earlier analysis. The [inference notebooks](docs/experiments.md#inference-notebook-scores-500-articles) used different Arabic normalization, so their ROUGE values differ slightly.
+[Notebook 08](notebooks/08-final-evaluation.ipynb) calculates the table from the prediction text and checks output quality. The [inference notebooks](docs/experiments.md#inference-notebook-scores-500-articles) used different Arabic normalization, so their ROUGE values differ slightly.
 
 Full SFT and DPO each generated one or two sentences on 499 of 500 articles under the punctuation check. DPO produced fewer summaries with unmatched numbers (24 versus 29) and more with high word overlap (82 versus 21). These checks alone cannot establish which model is more factually accurate.
 
@@ -31,11 +30,11 @@ Full SFT and DPO each generated one or two sentences on 499 of 500 articles unde
 From the project root, use a fresh Python environment and run the following commands.
 
 ```bash
-python -m pip install jupyter pandas rouge-score bert-score "transformers<5"
-jupyter notebook notebooks
+python -m pip install jupyter pandas matplotlib rouge-score bert-score "transformers<5"
+jupyter notebook notebooks/08-final-evaluation.ipynb
 ```
 
-Start with **10** for the results, then open **09** to investigate errors. Each notebook uses the saved predictions from 06 and 07. No adapter or retraining is needed. The first BERTScore run downloads multilingual BERT and can run on CPU.
+Run **08** from top to bottom. Sections 1–4 use predictions from 06 and 07. Section 5 compares the validation outputs from 01–03. Section 6 writes seven CSVs directly to [output/08_final_evaluation/](output/08_final_evaluation/). Rerunning it replaces those seven files. No adapter or retraining is needed. The first BERTScore run downloads multilingual BERT and can run on CPU.
 
 See the [evaluation walkthrough](docs/evaluation.md) for the input files, scoring rules and review procedure. The [historical comparison](notebooks/final_comparison.ipynb) plots earlier experiments from saved metrics.
 
