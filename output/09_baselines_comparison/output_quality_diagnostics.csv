@@ -1,0 +1,5 @@
+﻿Model,Samples,Empty,Non-Arabic,Exact article copies,Exact article copy rate (%),"Overlap-copy count (>=8 tokens, >=90%)",Overlap-copy rate (%),Number flags,Repeated trigram,Average Words
+Lead-1,500,0,0,0,0.0,494,98.8,0,32,27.336
+Zero-shot (Base),500,0,1,0,0.0,5,1.0,20,21,42.102
+Final SFT,500,0,0,0,0.0,40,8.0,29,4,17.94
+DPO,500,0,0,0,0.0,110,22.0,24,11,18.56
