@@ -1,5 +1,5 @@
 {
-  "generated_by": "notebooks/09_ahmed_baselines_and_comparison.ipynb pipeline",
+  "generated_by": "notebooks/09_baselines_comparison.ipynb pipeline",
   "test_set": {
     "examples": 500,
     "unique_ids": 500,
@@ -122,7 +122,7 @@
     "filled_rating_cells": 600,
     "summary_file": "human_evaluation_summary.csv",
     "per_example_file": "human_evaluation_50.csv",
-    "provenance": "The 50 examples per system were scored with AI assistance; the scores were reviewed and approved by Ahmed Tarek. They are not blind multi-annotator human ratings.",
+    "provenance": "The 50 examples per system were scored with AI assistance; the scores were reviewed and approved by the contributor. They are not blind multi-annotator human ratings.",
     "verified": "The four aggregates were recomputed from the per-example ratings in human_evaluation_50.csv and match the approved table exactly (factual errors 0/19/24/20, coverage 54/88/76/90%, readability 4.42/3.74/4.66/4.62)."
   },
   "limitations": [
