@@ -1,0 +1,5 @@
+Model,mean_words,empty,non_arabic,malformed,repeated,bad_length,mixed_han,format_fail,strict_fail,high_overlap,exact_copy,number_flag
+Lead-1,28.102,0.0,0.0,0.0,5.6,0.0,0.0,5.6,5.6,98.8,0.0,0.0
+Base,41.93,0.0,0.4,0.0,3.6,6.0,6.2,9.4,14.2,0.0,0.0,4.0
+Final SFT,17.902,0.0,0.0,0.0,0.6,0.2,1.0,0.8,1.8,4.2,0.0,5.8
+DPO,18.51,0.0,0.0,0.0,1.6,0.2,1.2,1.8,3.0,16.4,0.0,4.8

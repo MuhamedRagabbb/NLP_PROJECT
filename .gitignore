@@ -1,0 +1,44 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Node.js dependencies and test output
+node_modules/
+coverage/
+.nyc_output/
+*.log
+
+# Python environments, bytecode and tooling
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter and experiment tracking
+.ipynb_checkpoints/
+wandb/
+runs/
+mlruns/
+
+# Local data, weights and checkpoints. Keep notebooks, CSVs and figures visible.
+data/
+*.jsonl
+*.tar.bz2
+/output/adapters/
+checkpoint-*/
+*.safetensors
+*.gguf
+pytorch_model*.bin
+adapter_model*.bin
+
+# Editor and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
