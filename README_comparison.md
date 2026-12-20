@@ -1,14 +1,14 @@
-# Ahmed — Baselines & Experimental Comparison
+# Baselines & Experimental Comparison
 
 Arabic News Summarization with Decoder-Only Transformers (Qwen2.5-3B-Instruct).
 
-This folder is Ahmed's part of the team project: the baselines and the experimental comparison of four summarisation systems on the team's fixed held-out test set of 500 Arabic news articles.
+This folder holds the baselines and the experimental comparison of four summarisation systems on the team's fixed held-out test set of 500 Arabic news articles.
 
 ---
 
 ## 1. Role and contribution
 
-The team split the project by role. Ahmed's role is **Baselines & Experimental Comparison**:
+The team split the project by role. This contribution covers the **Baselines & Experimental Comparison** part:
 
 - build the extractive Lead-1 baseline,
 - define the Zero-shot (Base) baseline from the team's existing inference output,
@@ -16,7 +16,7 @@ The team split the project by role. Ahmed's role is **Baselines & Experimental C
 - verify that the numbers are computed from the team's real prediction files and not copied from an earlier draft,
 - report what the comparison does and does not support.
 
-This contribution does **not** retrain the model, re-run SFT or DPO, or re-run inference. It does not replace any teammate's prediction files, and it does not modify any file outside `notebooks/09_ahmed_baselines_and_comparison.ipynb`, `output/09_ahmed_baselines_comparison/` and this README.
+This contribution does **not** retrain the model, re-run SFT or DPO, or re-run inference. It does not replace any teammate's prediction files, and it does not modify any file outside `notebooks/09_baselines_comparison.ipynb`, `output/09_baselines_comparison/` and this README.
 
 ## 2. Experimental objective
 
@@ -107,7 +107,7 @@ All numbers below were recomputed from the team's prediction files. They reprodu
 
 ROUGE and BERTScore cannot tell whether a summary is factually right, so a 50-example human review was added: factual errors per system, whether the main event of the article is covered, and readability on a 1–5 scale.
 
-**How these ratings were produced — read this before quoting them.** The 50 summaries per system were scored with **AI assistance**, and the resulting scores were **reviewed and approved by Ahmed Tarek** as a correct reading of the 50 examples. They are not blind, independent, multi-annotator human ratings and are not presented as such. The per-example ratings are committed in `human_evaluation_50.csv` (50 examples, four systems, twelve rating columns filled), and `human_evaluation_summary.csv` is computed from them.
+**How these ratings were produced — read this before quoting them.** The 50 summaries per system were scored with **AI assistance**, and the resulting scores were **reviewed and approved by the contributor** as a correct reading of the 50 examples. They are not blind, independent, multi-annotator human ratings and are not presented as such. The per-example ratings are committed in `human_evaluation_50.csv` (50 examples, four systems, twelve rating columns filled), and `human_evaluation_summary.csv` is computed from them.
 
 | Model | Factual errors (of 50) | Main event covered | Readability (1–5) |
 |---|---:|---:|---:|
@@ -130,7 +130,7 @@ The pattern matches what the automatic metrics cannot say. The extractive baseli
 
 ## 9. Limitations
 
-- **Human evaluation is single-reviewer and AI-assisted** (section 7). The scores were reviewed and approved by Ahmed, but they are not blind multi-annotator ratings, so there is no inter-annotator agreement to report.
+- **Human evaluation is single-reviewer and AI-assisted** (section 7). The scores were reviewed and approved by the contributor, but they are not blind multi-annotator ratings, so there is no inter-annotator agreement to report.
 - **One reference per article.** ROUGE and BERTScore penalise valid paraphrases that differ from the single human summary.
 - **No significance testing.** These are single-run means over 500 examples, with no confidence intervals or paired tests, so the SFT/DPO gap is described as observed, not as proven.
 - **Truncated inputs.** 128 of 500 articles are truncated; the split is reported separately rather than hidden.
@@ -140,10 +140,10 @@ The pattern matches what the automatic metrics cannot say. The extractive baseli
 
 ## 10. Running the notebook
 
-1. Open `notebooks/09_ahmed_baselines_and_comparison.ipynb` in Google Colab (or Jupyter).
+1. Open `notebooks/09_baselines_comparison.ipynb` in Google Colab (or Jupyter).
 2. Run all cells. Internet access is needed for the package install, the three prediction files, and the BERTScore checkpoint.
 3. Runtime: a few minutes for ROUGE and the diagnostics, several minutes more for BERTScore (much faster on a GPU runtime).
-4. Everything is written to `/content/ahmed_baseline_comparison/results/`. The files are identical to the ones committed in `output/09_ahmed_baselines_comparison/`.
+4. Everything is written to `/content/baseline_comparison/results/`. The files are identical to the ones committed in `output/09_baselines_comparison/`.
 
 The notebook downloads the prediction files from the `Dev` branch of this repository, so it always evaluates the same data the team committed.
 
