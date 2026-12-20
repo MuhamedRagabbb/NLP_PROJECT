@@ -1,0 +1,5 @@
+Model,empty,non_arabic,malformed,repeated,bad_length,mixed_han,format_fail,strict_fail,high_overlap,exact_copy,number_flag
+Lead-1,0,0,0,28,0,0,28,28,494,0,0
+Base,0,2,0,18,30,31,47,71,0,0,20
+Final SFT,0,0,0,3,1,5,4,9,21,0,29
+DPO,0,0,0,8,1,6,9,15,82,0,24
