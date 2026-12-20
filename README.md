@@ -4,7 +4,7 @@ This project fine-tunes Qwen2.5 Instruct to generate short Arabic news summaries
 
 | Start here | What you can do |
 | --- | --- |
-| [Experiment guide](docs/experiments.md) | Find all 10 notebooks, their inputs, training settings and saved results |
+| [Experiment guide](docs/experiments.md) | Find all 11 notebooks, their inputs, training settings and saved results |
 | [Data pipeline](docs/data.md) | Inspect split sizes, cleaning and leakage checks |
 | [08 · Final evaluation](notebooks/08-final-evaluation.ipynb) | Recompute ROUGE and BERTScore, inspect errors and compare training runs |
 | [Coursework checklist](docs/evaluation.md#submission-checklist) | Check the remaining work against Project 1 |
@@ -59,3 +59,4 @@ The raw datasets and trained adapters live outside Git. The API needs a separate
 - Model service and inference integration: Mohamed Zaki
 - Backend API: Youssef
 - Frontend: Walid
+- Evaluation baselines and error analysis: Ahmed Tarek
