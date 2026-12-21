@@ -59,9 +59,15 @@ We also checked length, repetition, mixed scripts and numbers. In sample 4, both
 
 [Full results](output/08_final_evaluation/comparison.csv) · [Quality checks](output/08_final_evaluation/quality_counts.csv) · [Evaluation guide](docs/evaluation.md) · [Historical comparisons](notebooks/final_comparison.ipynb)
 
-## 6. API integration
+### Additional evaluation
 
-The Express backend accepts an article at `POST /api/summarize` and forwards it to a Python service. The included [FastAPI mock](mock-model-service/) returns the first two sentences for integration tests. To generate summaries with Full SFT 3B, serve the adapter separately and point `MODEL_SERVICE_URL` to that service.
+[Notebook 09](notebooks/09_baselines_comparison.ipynb) extends the comparison with a [review of 50 held-out articles](output/09_baselines_comparison/B1_HUMAN_EVALUATION_REPORT.md) and a [copy-adjusted analysis](output/09_baselines_comparison/B2_SFT_DPO_INTERPRETATION.md). The review covers factual errors, main-event coverage and readability. Its sample is smaller than the 500 articles used for the automatic metrics above.
+
+## 6. Dashboard and API integration
+
+The [Gradio dashboard and model service](ui_dashboard/README.md) let you explore saved predictions, results and data without a GPU. For live inference, configure the base model and adapters as described in the dashboard guide. After installing the dashboard dependencies, run `python -m ui_dashboard.service` and open [the dashboard](http://127.0.0.1:8000/ui).
+
+The Express backend accepts an article at `POST /api/summarize` and forwards it to a Python service. The included [FastAPI mock](mock-model-service/) returns the first two sentences for integration tests. For live summaries, point `MODEL_SERVICE_URL` to the configured dashboard service. Both services default to port 8000, so run only one at a time on that port.
 
 ## Getting started
 
@@ -129,10 +135,11 @@ npm test
 
 | Path | Contents |
 | --- | --- |
-| [notebooks/](notebooks/) | Original preprocessing, training, inference and evaluation experiments |
+| [notebooks/](notebooks/) | [All 11 notebooks](docs/experiments.md) covering preprocessing, training, inference and evaluation |
 | [output/](output/) | Predictions, metrics and plots grouped by experiment |
 | [scripts/](scripts/) | Commands to rebuild supervised and preference datasets |
 | [src/](src/) | Python preprocessing helpers and Express API |
+| [ui_dashboard/](ui_dashboard/) | Gradio interface and Python model service |
 | [mock-model-service/](mock-model-service/) | FastAPI test service that returns the first two sentences |
 | [test/](test/) | API tests |
 | [docs/](docs/) | Data, experiment, evaluation and API guides |

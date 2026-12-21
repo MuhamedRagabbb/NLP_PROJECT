@@ -45,7 +45,7 @@ The preparation script defaults to a 1,024-token article budget. The SFT noteboo
 
 ### Notebook and artifact index
 
-Run 01 is a separate small-model comparison. For the 3B model, follow 02 → 03 → 04. Use 06 and 07 to generate predictions. Run [08](evaluation.md) using those predictions and the three saved validation files from 01–03. Run 05 documents an earlier checkpoint and is optional for the final comparison.
+Run 01 is a separate small-model comparison. For the 3B model, follow 02 → 03 → 04. Use 06 and 07 to generate predictions. Run [08](evaluation.md) using those predictions and the three saved validation files from 01–03. Run 05 documents an earlier checkpoint and is optional for the final comparison. Run [09](../notebooks/09_baselines_comparison.ipynb) adds the baselines and the SFT/DPO comparison on the saved predictions. Its 50-example review sheet is committed in [output/09_baselines_comparison/](../output/09_baselines_comparison/), so upload it from there into the notebook input folder.
 
 
 | Notebook | Purpose | Saved artifacts |
@@ -59,6 +59,7 @@ Run 01 is a separate small-model comparison. For the 3B model, follow 02 → 03 
 | [06 - Full SFT inference](../notebooks/06_inference_sft_full.ipynb) | Evaluate Base and Full SFT on 500 test articles | [Results](../output/06_inference_sft_full/) |
 | [07 - DPO inference](../notebooks/07_inference_dpo.ipynb) | Evaluate DPO on the same test set and reuse saved Base predictions | [Results](../output/07_inference_dpo/) |
 | [08 - Final evaluation](../notebooks/08-final-evaluation.ipynb) | Score all four systems, inspect output quality and compare validation runs | [Exports](../output/08_final_evaluation/) |
+| [09 - Baselines and comparison](../notebooks/09_baselines_comparison.ipynb) | Add the Lead-1 and zero-shot baselines, the 50-example review and the SFT/DPO comparison on the same 500 articles | [Results](../output/09_baselines_comparison/) |
 | [Final comparison](../notebooks/final_comparison.ipynb) | Consolidated training and evaluation results with visualizations | Reads [saved outputs](../output/) |
 
 For training, use Kaggle with internet access and two T4 GPUs. Attach the required JSONL files and, for continued training or DPO, the corresponding SFT adapter. Each notebook includes installation commands, input requirements and output instructions. The inference notebooks use one T4 GPU.
@@ -86,7 +87,7 @@ The training stages start from the named instruction checkpoints or their projec
 
 Training times use the saved trainer `train_runtime` values. Inference times use the busy-to-idle timestamps of the generation cells, including CSV writes and excluding model loading. Each [NVIDIA T4](https://www.nvidia.com/en-us/data-center/tesla-t4/) has 16 GB of physical GPU memory. Peak usage was not established from these records.
 
-The separate local CPU evaluation used Python 3.13.2, pandas 3.1.1, PyTorch 2.15.0, rouge-score 0.1.2 and bert-score 0.3.13. Notebook 08 uses matplotlib for charts. The merged notebook was checked with Transformers 4.57.3 and bert-score 0.3.13.
+The separate local CPU evaluation used Python 3.13.2, pandas 3.1.1, PyTorch 2.15.0, rouge-score 0.1.2 and bert-score 0.3.13. Notebook 08 uses matplotlib for charts. The merged notebook was checked with Transformers 4.57.3 and bert-score 0.3.13. Notebook 09 ran in Colab with bert-score 0.3.13, Transformers 5.24.1 and torch 2.14.1; its tables were reproduced locally with rouge-score 0.1.2, pandas 2.3.3, numpy 2.2.6, matplotlib 3.10.9 and scipy 1.15.3.
 
 ## Evaluation and results
 

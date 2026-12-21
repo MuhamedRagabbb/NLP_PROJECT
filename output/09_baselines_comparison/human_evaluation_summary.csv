@@ -1,0 +1,5 @@
+﻿Model,N,Factual errors,Factual error rate (%),Factual error rate 95% CI (%),Main event covered,Main event coverage (%),Coverage 95% CI (%),Average readability (1–5),Readability SD,Readability mean 95% CI
+Lead-1,50,0,0.0,0.0–7.1,27,54.0,40.4–67.0,4.42,0.7,4.22–4.62
+Zero-shot (Base),50,19,38.0,25.9–51.8,44,88.0,76.2–94.4,3.74,1.03,3.45–4.03
+Final SFT,50,24,48.0,34.8–61.5,38,76.0,62.6–85.7,4.66,0.8,4.43–4.89
+DPO,50,20,40.0,27.6–53.8,45,90.0,78.6–95.7,4.62,0.78,4.40–4.84
